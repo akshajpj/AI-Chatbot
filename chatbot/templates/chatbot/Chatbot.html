@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI ASSISTANT • Theme Toggle</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+
+    /* ===== CSS Variables for Theming ===== */
+
+    :root {
+      /* Dark theme (default) */
+      --bg-gradient-start: #0b0e1a;
+      --bg-gradient-end: #03050c;
+      --card-bg: rgba(8, 12, 23, 0.7);
+      --card-border: rgba(0, 200, 255, 0.25);
+      --header-text: #ffffff;
+      --sub-text: #80b9ff;
+      --chat-window-bg: rgba(0, 0, 0, 0.3);
+      --chat-window-border: rgba(0, 200, 255, 0.15);
+      --user-bubble-start: #003e7e;
+      --user-bubble-end: #001f4a;
+      --user-bubble-border: #0077ff;
+      --user-text: #f0f8ff;
+      --bot-bubble-bg: rgba(12, 25, 45, 0.9);
+      --bot-bubble-border: #3f6b9c;
+      --bot-text: #d2e6ff;
+      --bot-avatar-bg: #002856;
+      --bot-avatar-border: #2a7de1;
+      --input-bg: rgba(0, 0, 0, 0.5);
+      --input-border: rgba(0, 180, 255, 0.3);
+      --input-text: white;
+      --input-placeholder: #9bb7d4;
+      --button-gradient-start: #0066ff;
+      --button-gradient-end: #003bb5;
+      --button-border: #54b4ff;
+      --button-text: white;
+      --home-btn-bg: rgba(0, 30, 60, 0.7);
+      --home-btn-border: rgba(0, 200, 255, 0.4);
+      --home-btn-color: #b3e4ff;
+      --home-btn-hover-bg: #004488;
+      --home-btn-hover-border: #7fd6ff;
+      --toggle-color: #b3e4ff;
+      --toggle-hover-color: white;
+      --shadow-color: rgba(0, 0, 0, 0.8);
+      --particle-color: cyan;
+      transition: background-color 0.3s, border-color 0.2s;
+    }
+
+    /* Light theme overrides */
+    .light-theme {
+      --bg-gradient-start: #e0e9ff;
+      --bg-gradient-end: #f5f9ff;
+      --card-bg: rgba(255, 255, 255, 0.7);
+      --card-border: rgba(0, 120, 200, 0.3);
+      --header-text: #002856;
+      --sub-text: #004c99;
+      --chat-window-bg: rgba(255, 255, 255, 0.5);
+      --chat-window-border: rgba(0, 100, 200, 0.2);
+      --user-bubble-start: #cce5ff;
+      --user-bubble-end: #99c2ff;
+      --user-bubble-border: #0077ff;
+      --user-text: #001a33;
+      --bot-bubble-bg: rgba(240, 248, 255, 0.9);
+      --bot-bubble-border: #7fa9d0;
+      --bot-text: #00284d;
+      --bot-avatar-bg: #d4e3ff;
+      --bot-avatar-border: #2a7de1;
+      --input-bg: rgba(255, 255, 255, 0.6);
+      --input-border: rgba(0, 120, 200, 0.4);
+      --input-text: #001a33;
+      --input-placeholder: #3f5f8c;
+      --button-gradient-start: #1a7aff;
+      --button-gradient-end: #004ac2;
+      --button-border: #0077ff;
+      --button-text: white;
+      --home-btn-bg: rgba(200, 225, 255, 0.7);
+      --home-btn-border: rgba(0, 100, 200, 0.5);
+      --home-btn-color: #004c99;
+      --home-btn-hover-bg: #b3d9ff;
+      --home-btn-hover-border: #0077ff;
+      --toggle-color: #004c99;
+      --toggle-hover-color: #001f4a;
+      --shadow-color: rgba(0, 0, 0, 0.2);
+      --particle-color: #0066cc;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      position: relative;
+      transition: background 0.3s;
+    }
+
+    /* Animated background orbs (use same variables) */
+    body::before {
+      content: '';
+      position: fixed;
+      width: 70vmax;
+      height: 70vmax;
+      background: radial-gradient(circle at 30% 30%, rgba(0, 180, 255, 0.15), transparent 70%);
+      top: -20vmax;
+      left: -20vmax;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 0;
+      transition: background 0.3s;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      width: 80vmax;
+      height: 80vmax;
+      background: radial-gradient(circle at 70% 80%, rgba(170, 0, 255, 0.12), transparent 70%);
+      bottom: -30vmax;
+      right: -30vmax;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: 0;
+      transition: background 0.3s;
+    }
+
+    /* Main chat card */
+    .chat-card {
+      position: relative;
+      width: 900px;
+      max-width: 100%;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 48px;
+      padding: 28px 30px;
+      box-shadow: 0 30px 60px -20px var(--shadow-color), 0 0 0 1px rgba(255,255,255,0.02) inset;
+      z-index: 10;
+      transition: background 0.3s, border-color 0.2s, box-shadow 0.3s;
+    }
+
+    .chat-card:hover {
+      box-shadow: 0 35px 70px -15px #001d4a, 0 0 0 1px var(--card-border) inset;
+    }
+
+    /* Header with home button, avatar, title, and toggle */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    /* Home button integrated into header - top left */
+    .home-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      background: var(--home-btn-bg);
+      backdrop-filter: blur(5px);
+      border: 1px solid var(--home-btn-border);
+      border-radius: 24px;
+      color: var(--home-btn-color);
+      font-size: 1.4rem;
+      text-decoration: none;
+      transition: 0.2s;
+      box-shadow: 0 8px 16px -8px var(--shadow-color);
+    }
+
+    .home-button:hover {
+      background: var(--home-btn-hover-bg);
+      border-color: var(--home-btn-hover-border);
+      color: var(--home-btn-hover-color);
+      transform: scale(1.05) translateY(-2px);
+      box-shadow: 0 12px 24px -8px #0044ff;
+    }
+
+    .ai-avatar {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, #0099ff, #6200ff);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: white;
+      box-shadow: 0 12px 25px -8px #001dff, 0 0 0 2px rgba(255,255,255,0.2) inset;
+      transition: background 0.3s;
+    }
+
+    .title-section {
+      flex: 1; /* pushes toggle to the right */
+    }
+
+    .title-section h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      background: linear-gradient(to right, var(--header-text), var(--sub-text));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+      transition: background 0.3s;
+    }
+
+    .title-section .sub {
+      color: var(--sub-text);
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      font-weight: 400;
+      text-transform: uppercase;
+      margin-top: 2px;
+      transition: color 0.3s;
+    }
+
+    /* Theme toggle button */
+    .theme-toggle {
+      background: transparent;
+      border: none;
+      font-size: 1.8rem;
+      color: var(--toggle-color);
+      cursor: pointer;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: 0.2s;
+      margin-left: auto; /* pushes to far right */
+    }
+
+    .theme-toggle:hover {
+      color: var(--toggle-hover-color);
+      transform: rotate(15deg) scale(1.1);
+      text-shadow: 0 0 10px currentColor;
+    }
+
+    /* Chat messages container */
+    .chat-window {
+      background: var(--chat-window-bg);
+      border-radius: 32px;
+      padding: 24px;
+      height: 380px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      border: 1px solid var(--chat-window-border);
+      scroll-behavior: smooth;
+      box-shadow: inset 0 8px 20px var(--shadow-color);
+      transition: background 0.3s, border-color 0.2s;
+    }
+
+    .chat-window::-webkit-scrollbar {
+      width: 5px;
+    }
+    .chat-window::-webkit-scrollbar-track {
+      background: var(--chat-window-bg);
+    }
+    .chat-window::-webkit-scrollbar-thumb {
+      background: var(--user-bubble-start);
+      border-radius: 10px;
+    }
+
+    /* Message bubbles */
+    .message {
+      max-width: 75%;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .user-message {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .bot-message {
+      align-self: flex-start;
+    }
+
+    .avatar-bot {
+      width: 34px;
+      height: 34px;
+      background: var(--bot-avatar-bg);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bot-text);
+      font-size: 18px;
+      border: 1px solid var(--bot-avatar-border);
+      box-shadow: 0 4px 10px var(--shadow-color);
+      transition: background 0.3s, color 0.3s, border-color 0.2s;
+    }
+
+    .bubble {
+      padding: 14px 20px;
+      border-radius: 24px;
+      font-size: 1rem;
+      line-height: 1.5;
+      word-break: break-word;
+      box-shadow: 0 10px 20px -10px var(--shadow-color);
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: background 0.3s, color 0.3s, border-color 0.2s;
+    }
+
+    .user-message .bubble {
+      background: linear-gradient(145deg, var(--user-bubble-start), var(--user-bubble-end));
+      color: var(--user-text);
+      border-bottom-right-radius: 6px;
+      border: 1px solid var(--user-bubble-border);
+    }
+
+    .bot-message .bubble {
+      background: var(--bot-bubble-bg);
+      backdrop-filter: blur(4px);
+      color: var(--bot-text);
+      border-bottom-left-radius: 6px;
+      border: 1px solid var(--bot-bubble-border);
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Input bar */
+    .input-area {
+      margin-top: 24px;
+      background: var(--input-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 60px;
+      border: 1px solid var(--input-border);
+      padding: 6px 6px 6px 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s, background 0.3s, border-color 0.2s;
+    }
+
+    .input-area:focus-within {
+      border-color: #0099ff;
+      box-shadow: 0 0 0 3px rgba(0, 150, 255, 0.3);
+    }
+
+    .input-area input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 16px 0;
+      color: var(--input-text);
+      font-size: 1.05rem;
+      outline: none;
+    }
+
+    .input-area input::placeholder {
+      color: var(--input-placeholder);
+      font-weight: 400;
+      transition: color 0.3s;
+    }
+
+    .input-area button {
+      background: linear-gradient(135deg, var(--button-gradient-start), var(--button-gradient-end));
+      border: none;
+      padding: 14px 30px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--button-text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px -6px var(--button-gradient-start);
+      border: 1px solid var(--button-border);
+      transition: 0.15s, background 0.3s, border-color 0.2s;
+    }
+
+    .input-area button:hover {
+      background: linear-gradient(135deg, var(--button-gradient-start), #004ac2);
+      transform: scale(1.02);
+      box-shadow: 0 10px 25px -5px var(--button-gradient-start);
+    }
+
+    .input-area button i {
+      font-size: 1.1rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .chat-card { padding: 20px; }
+      .title-section h1 { font-size: 1.8rem; }
+      .ai-avatar { width: 48px; height: 48px; font-size: 24px; }
+      .home-button, .theme-toggle { width: 40px; height: 40px; font-size: 1.2rem; }
+      .bubble { max-width: 85%; }
+      .input-area { flex-wrap: wrap; background: transparent; padding: 0; }
+      .input-area input { background: var(--input-bg); border-radius: 60px; padding: 16px 20px; margin-bottom: 8px; border: 1px solid var(--input-border); }
+      .input-area button { width: 100%; justify-content: center; }
+    }
+
+    /* floating particles */
+    .particle {
+      position: fixed;
+      width: 4px;
+      height: 4px;
+      background: var(--particle-color);
+      border-radius: 50%;
+      opacity: 0.2;
+      filter: blur(1px);
+      animation: move 15s infinite alternate;
+      z-index: 0;
+      transition: background 0.3s;
+    }
+    @keyframes move {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(40px, -30px); }
+    }
+  </style>
+</head>
+<body>
+  <!-- decorative particles (static positions) -->
+  <div class="particle" style="top: 20%; left: 10%;"></div>
+  <div class="particle" style="top: 70%; left: 80%; width: 8px; height: 8px;"></div>
+  <div class="particle" style="top: 40%; left: 30%;"></div>
+
+  <!-- main chat card -->
+  <div class="chat-card">
+    <!-- header with home button, avatar, title, and theme toggle -->
+    <div class="chat-header">
+      <a href="/temp/user/" class="home-button" title="Home">
+        <i class="fas fa-home"></i>
+      </a>
+      <div class="ai-avatar">
+        <i class="fas fa-robot"></i>
+      </div>
+      <div class="title-section">
+        <h1>AI ASSISTANT</h1>
+{#        <div class="sub">online  ready to help </div>#}
+      </div>
+      <!-- theme toggle button -->
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+        <i class="fas fa-moon" id="themeIcon"></i>
+      </button>
+    </div>
+
+    <!-- chat messages window -->
+    <div class="chat-window" id="chatWindow">
+      {% for chat in chats %}
+        <div class="message user-message">
+          <div class="bubble">{{ chat.message }}</div>
+        </div>
+        <div class="message bot-message">
+          <div class="avatar-bot"><i class="fas fa-microchip"></i></div>
+          <div class="bubble">{{ chat.reply }}</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- input form -->
+    <div class="input-area">
+      <form method="post" autocomplete="off" style="display: flex; width: 100%; gap: 8px; align-items: center;">
+        {% csrf_token %}
+        <input type="text" name="Chatbot" placeholder="Type your message..." required>
+        <button type="submit"><i class="fas fa-paper-plane"></i> Send</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // auto-scroll to bottom
+    const chatWindow = document.getElementById('chatWindow');
+    if (chatWindow) {
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+      const observer = new MutationObserver(() => {
+        chatWindow.scrollTo({ top: chatWindow.scrollHeight, behavior: 'smooth' });
+      });
+      observer.observe(chatWindow, { childList: true, subtree: true });
+    }
+
+    // Theme toggle functionality
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const body = document.body;
+
+    // Check for saved theme preference
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+      body.classList.add('light-theme');
+      themeIcon.classList.remove('fa-moon');
+      themeIcon.classList.add('fa-sun');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      body.classList.toggle('light-theme');
+      if (body.classList.contains('light-theme')) {
+        themeIcon.classList.remove('fa-moon');
+        themeIcon.classList.add('fa-sun');
+        localStorage.setItem('theme', 'light');
+      } else {
+        themeIcon.classList.remove('fa-sun');
+        themeIcon.classList.add('fa-moon');
+        localStorage.setItem('theme','dark');
+      }
+    });
+  </script>
+</body>
+</html>
